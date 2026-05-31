@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>全球 COVID-19 疫情数据分析大屏</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">OWID COVID-19 DATASET</p>
+        <h1>全球 COVID-19 疫情数据分析系统</h1>
+        <div class="user-chip">
+          <span>{{ user.real_name }} · {{ user.role_name }}</span>
+          <span>{{ user.department }} / {{ user.region_scope }}</span>
+          <a href="{{ url_for('logout') }}">退出</a>
+        </div>
+      </div>
+      <div class="filters">
+        <label>
+          洲
+          <select id="continentSelect">
+            <option value="">全球</option>
+          </select>
+        </label>
+        <label>
+          国家
+          <select id="locationSelect">
+            <option value="">默认国家</option>
+          </select>
+        </label>
+        <label>
+          开始日期
+          <input id="startDate" type="date">
+        </label>
+        <label>
+          结束日期
+          <input id="endDate" type="date">
+        </label>
+        <button id="refreshBtn" type="button">刷新</button>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="hero-stage">
+        <div class="command-head">
+          <div class="globe-copy">
+            <p class="eyebrow">DATABASE COURSE PROJECT</p>
+            <h2>{{ user.role_name }}工作台</h2>
+            <p>{{ user.real_name }}，{{ user.job_title }}。系统按当前角色展示对应的数据分析模块和个人基本信息。</p>
+          </div>
+          <div class="status-strip">
+            <span>数据库：<strong>MySQL</strong></span>
+            <span>数据源：<strong>OWID</strong></span>
+            <span>最新日期：<strong id="latestDateText">-</strong></span>
+            <span>导入行数：<strong id="importedRowsText">-</strong></span>
+          </div>
+        </div>
+
+        <div class="map-command-grid" data-module="overview">
+          <div class="globe-visual" aria-label="全球疫情世界地图">
+            <div id="worldMapChart"></div>
+          </div>
+
+          <aside class="situation-panel">
+            <div class="globe-total">
+              <span>全球累计确诊</span>
+              <strong id="globeTotalCases">-</strong>
+            </div>
+            <div class="risk-card">
+              <span>综合指标状态</span>
+              <strong id="riskLevelText">高位监测</strong>
+              <small>由 `covid_cases_daily` 查询结果计算</small>
+            </div>
+            <div class="globe-rank map-rank">
+              <h3>累计确诊 Top8</h3>
+              <ol id="globeRankList"></ol>
+              <div class="globe-legend">
+                <span>确诊规模</span>
+                <i class="legend-dot small"></i>
+                <em>低</em>
+                <i class="legend-dot medium"></i>
+                <em>中</em>
+                <i class="legend-dot large"></i>
+                <em>高</em>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="monitor-strip">
+          <div class="time-control">
+            <div>
+              <span>SQL 查询时间条件</span>
+              <strong id="timelineDateText">-</strong>
+            </div>
+            <button id="timelinePlayBtn" type="button">播放</button>
+            <input id="dateRangeSlider" type="range" min="0" max="0" value="0">
+          </div>
+
+          <section class="kpis">
+            <article class="kpi">
+              <span>累计确诊</span>
+              <strong id="totalCases">-</strong>
+            </article>
+            <article class="kpi">
+              <span>累计死亡</span>
+              <strong id="totalDeaths">-</strong>
+            </article>
+            <article class="kpi">
+              <span>至少一针接种</span>
+              <strong id="peopleVaccinated">-</strong>
+            </article>
+            <article class="kpi">
+              <span>死亡率</span>
+              <strong id="fatalityRate">-</strong>
+            </article>
+            <article class="kpi">
+              <span>接种率</span>
+              <strong id="vaccinatedRate">-</strong>
+            </article>
+          </section>
+        </div>
+      </section>
+
+      <section class="section-title">
+        <p class="eyebrow">DATABASE TABLE ANALYSIS</p>
+        <h2>{{ user.role_name }}数据分析模块</h2>
+      </section>
+
+      <section class="analysis-grid">
+        {% if 'trend' in role_modules %}
+        <article class="panel panel-large" data-module="trend">
+          <div class="panel-head">
+            <h2>全球每日新增趋势</h2>
+            <span>确诊 / 死亡</span>
+          </div>
+          <p class="data-source">使用表：`covid_cases_daily`、`locations`</p>
+          <div id="trendChart" class="chart"></div>
+        </article>
+        {% endif %}
+        {% if 'continent_distribution' in role_modules %}
+        <article class="panel panel-standard" data-module="continent_distribution">
+          <div class="panel-head">
+            <h2>各洲确诊占比</h2>
+            <span>累计确诊</span>
+          </div>
+          <p class="data-source">使用表：`continents`、`locations`、`covid_cases_daily`</p>
+          <div id="continentPieChart" class="chart"></div>
+        </article>
+        {% endif %}
+        {% if 'case_ranking' in role_modules %}
+        <article class="panel panel-standard" data-module="case_ranking">
+          <div class="panel-head">
+            <h2>累计确诊 Top10 国家</h2>
+            <span>柱状图</span>
+          </div>
+          <p class="data-source">使用表：`locations`、`continents`、`covid_cases_daily`</p>
+          <div id="caseRankChart" class="chart"></div>
+        </article>
+        {% endif %}
+        {% if 'vaccination' in role_modules %}
+        <article class="panel panel-standard" data-module="vaccination">
+          <div class="panel-head">
+            <h2>疫苗接种率 Top10</h2>
+            <span>每百人至少一针</span>
+          </div>
+          <p class="data-source">使用表：`vaccination_daily`、`locations`、`continents`</p>
+          <div id="vaccinationChart" class="chart"></div>
+        </article>
+        {% endif %}
+        {% if 'medical_policy' in role_modules %}
+        <article class="panel panel-large" data-module="medical_policy">
+          <div class="panel-head">
+            <h2>医疗压力与政策强度</h2>
+            <span>住院 / 阳性率 / 严格指数</span>
+          </div>
+          <p class="data-source">使用表：`medical_daily`、`policy_daily`、`locations`</p>
+          <div id="medicalPolicyChart" class="chart"></div>
+        </article>
+        {% endif %}
+        {% if 'risk_profile' in role_modules %}
+        <article class="panel panel-standard" data-module="risk_profile">
+          <div class="panel-head">
+            <h2>国家风险因素分析</h2>
+            <span>死亡率相关背景</span>
+          </div>
+          <p class="data-source">使用表：`country_profile`、`locations`、`covid_cases_daily`</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>国家</th>
+                  <th>洲</th>
+                  <th>65岁以上</th>
+                  <th>糖尿病率</th>
+                  <th>每百万人死亡</th>
+                </tr>
+              </thead>
+              <tbody id="riskTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+        {% endif %}
+        {% if 'import_logs' in role_modules %}
+        <article class="panel panel-standard" data-module="import_logs">
+          <div class="panel-head">
+            <h2>数据导入记录</h2>
+            <span>用于说明数据来源和导入结果</span>
+          </div>
+          <div class="table-wrap compact">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>文件</th>
+                  <th>行数</th>
+                  <th>状态</th>
+                  <th>开始时间</th>
+                  <th>结束时间</th>
+                </tr>
+              </thead>
+              <tbody id="importLogBody"></tbody>
+            </table>
+          </div>
+        </article>
+        {% endif %}
+      </section>
+    </main>
+
+    <script>
+      window.currentRoleModules = {{ role_modules | tojson }};
+      window.currentUser = {{ user | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

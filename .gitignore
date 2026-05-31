@@ -1,0 +1,34 @@
+# macOS
+.DS_Store
+
+# Python cache
+__pycache__/
+.pycache/
+*.py[cod]
+*$py.class
+
+# Local environment
+.env
+.venv/
+venv/
+env/
+
+# Large local data and exports
+data/
+*.csv
+*.sql.gz
+*.zip
+*.tar.gz
+*.mp4
+covid_dashboard.sql
+
+# Office temporary files
+~$*.doc
+~$*.docx
+
+# Generated document deliverables
+*.doc
+*.docx
+
+# Runtime logs
+*.log

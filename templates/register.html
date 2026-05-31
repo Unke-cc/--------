@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>注册 - 全球 COVID-19 疫情数据分析系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body class="auth-page">
+    <main class="auth-shell register-shell">
+      <section class="auth-intro">
+        <p class="eyebrow">ROLE BASED ANALYSIS</p>
+        <h1>注册课程演示用户</h1>
+        <p>注册信息会写入 MySQL 的 `users` 和 `user_profiles` 表，用于展示不同用户的个人基本信息。</p>
+      </section>
+
+      <section class="auth-card">
+        <h2>新用户注册</h2>
+        <form method="post" class="auth-form register-form">
+          {% if error %}
+            <p class="form-error">{{ error }}</p>
+          {% endif %}
+          <label for="registerUsername">
+            用户名
+            <input id="registerUsername" name="username" autocomplete="username" required>
+          </label>
+          <label for="registerPassword">
+            密码
+            <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="6" required>
+          </label>
+          <label for="registerRole">
+            角色
+            <select id="registerRole" name="role_id" required>
+              {% for role in roles %}
+                <option value="{{ role.id }}">{{ role.role_name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label for="registerRealName">
+            姓名
+            <input id="registerRealName" name="real_name" required>
+          </label>
+          <label for="registerDepartment">
+            部门
+            <input id="registerDepartment" name="department" required>
+          </label>
+          <label for="registerRegion">
+            负责区域
+            <input id="registerRegion" name="region_scope" required>
+          </label>
+          <label for="registerJobTitle">
+            岗位
+            <input id="registerJobTitle" name="job_title" required>
+          </label>
+          <label for="registerPhone">
+            电话
+            <input id="registerPhone" name="phone">
+          </label>
+          <label for="registerEmail">
+            邮箱
+            <input id="registerEmail" name="email" type="email">
+          </label>
+          <button type="submit">注册并进入系统</button>
+        </form>
+        <p class="auth-link">已有账号？<a href="{{ url_for('login') }}">返回登录</a></p>
+      </section>
+    </main>
+  </body>
+</html>

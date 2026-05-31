@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>登录 - 全球 COVID-19 疫情数据分析系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body class="auth-page">
+    <main class="auth-shell">
+      <section class="auth-intro">
+        <p class="eyebrow">DATABASE COURSE PROJECT</p>
+        <h1>全球 COVID-19 疫情数据分析系统</h1>
+        <p>按课程文档要求设置角色登录，不同角色登录后看到不同的数据分析模块和个人信息。</p>
+        <div class="demo-accounts">
+          <h2>演示账号</h2>
+          <div>
+            <strong>公共卫生分析员</strong>
+            <span>ph_admin / ph_researcher / ph_monitor</span>
+          </div>
+          <div>
+            <strong>医疗资源分析员</strong>
+            <span>mr_admin / mr_resource / mr_policy</span>
+          </div>
+          <p>统一密码：123456</p>
+        </div>
+      </section>
+
+      <section class="auth-card">
+        <h2>用户登录</h2>
+        <form method="post" class="auth-form">
+          {% if error %}
+            <p class="form-error">{{ error }}</p>
+          {% endif %}
+          <label for="loginUsername">
+            用户名
+            <input id="loginUsername" name="username" autocomplete="username" required>
+          </label>
+          <label for="loginPassword">
+            密码
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <button type="submit">登录系统</button>
+        </form>
+        <p class="auth-link">没有账号？<a href="{{ url_for('register') }}">注册新用户</a></p>
+      </section>
+    </main>
+  </body>
+</html>
